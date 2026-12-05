@@ -1,0 +1,102 @@
+# Global settings for the risk engine.
+# Everything numeric that drives a result lives here or in limits.yaml / scenarios.yaml,
+# so that a reviewer can see the assumptions without reading the code.
+
+base_currency: EUR
+
+# Leave as null to use the latest date for which every market series has a price.
+as_of_date: null
+
+data:
+  raw_dir: data/raw
+  # First date with a usable EUA price (the CO2.L ETC starts on 18 Oct 2021).
+  start_date: "2021-10-18"
+  # Holidays differ between ICE Endex, NYMEX and EPEX, so we allow a short forward fill.
+  max_ffill_days: 3
+
+# One entry per traded commodity. These are the underlying risk factors.
+#   kappa       - how quickly forward volatility decays with tenor, in months (Samuelson effect).
+#                 null means the whole curve moves one for one with the prompt (no decay).
+#   carry       - annual cost of carry applied along the curve (only used for EUA).
+#   seasonality - log premium/discount for each delivery month Jan..Dec.
+#                 Illustrative values chosen to look like a typical forward curve shape.
+#   prompt_smoothing_days - power only: day-ahead prices are far too noisy to use directly as a
+#                 month-ahead price, so we use a trailing average of daily baseload prices.
+commodities:
+  TTF:
+    name: Dutch TTF natural gas
+    price_unit: EUR/MWh
+    currency: EUR
+    volume_unit: MWh
+    risk_class: Gas
+    kappa: 36
+    carry: 0.0
+    seasonality: [0.08, 0.07, 0.03, -0.03, -0.05, -0.06, -0.06, -0.05, -0.03, 0.01, 0.05, 0.07]
+  HH:
+    name: Henry Hub natural gas
+    price_unit: USD/MMBtu
+    currency: USD
+    volume_unit: MMBtu
+    risk_class: Gas
+    kappa: 24
+    carry: 0.0
+    seasonality: [0.07, 0.05, 0.01, -0.03, -0.04, -0.03, -0.01, -0.01, -0.02, -0.01, 0.02, 0.05]
+  PWR_DE:
+    name: German baseload power
+    price_unit: EUR/MWh
+    currency: EUR
+    volume_unit: MWh
+    risk_class: Power
+    kappa: 30
+    carry: 0.0
+    prompt_smoothing_days: 30
+    seasonality: [0.10, 0.08, 0.02, -0.05, -0.09, -0.07, -0.04, -0.05, -0.01, 0.02, 0.06, 0.08]
+  PWR_FR:
+    name: French baseload power
+    price_unit: EUR/MWh
+    currency: EUR
+    volume_unit: MWh
+    risk_class: Power
+    kappa: 30
+    carry: 0.0
+    prompt_smoothing_days: 30
+    seasonality: [0.16, 0.12, 0.03, -0.08, -0.14, -0.12, -0.07, -0.08, -0.02, 0.03, 0.09, 0.14]
+  EUA:
+    name: EU carbon allowance
+    price_unit: EUR/t
+    currency: EUR
+    volume_unit: t
+    risk_class: Carbon
+    kappa: null
+    carry: 0.03
+    seasonality: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+fx:
+  pair: EURUSD          # quoted as USD per 1 EUR
+  risk_class: FX
+
+curve:
+  max_months: 36        # how far out the forward curve is built
+  anchor_window: 250    # business days used for the long-run price level
+
+discount_rate: 0.025    # flat EUR rate, continuously compounded
+
+# Unit conversions used when one commodity is priced off another.
+conversions:
+  MWh_to_MMBtu: 3.412142
+
+risk:
+  confidence_levels: [0.95, 0.99]
+  es_confidence: 0.975          # FRTB-style expected shortfall level
+  var_window: 500               # business days of history for historical simulation
+  ewma_lambda: 0.94             # RiskMetrics decay factor for parametric VaR
+  holding_period_days: 10       # only used for the scaled 10-day figure in the report
+  backtest_days: 250
+  # Basis risk: each basis hub is measured relative to its reference hub.
+  basis_pairs:
+    - {basis: HH, reference: TTF}
+    - {basis: PWR_FR, reference: PWR_DE}
+
+reporting:
+  history_days: 60              # business days of MtM / P&L / VaR history shown in the report
+  output_dir: outputs
