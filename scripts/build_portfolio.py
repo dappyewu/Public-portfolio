@@ -1,7 +1,5 @@
 """Create config/portfolio.csv from the trade templates and the current market data.
-
     python scripts/build_portfolio.py
-
 Re-run this whenever you refresh the market data, because trade dates and delivery
 periods are defined relative to the as-of date.
 """
