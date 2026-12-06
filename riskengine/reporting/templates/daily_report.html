@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Market Risk Report - {{ as_of }}</title>
+<style>
+  :root { --ink:#191919; --ink2:#666666; --line:#e6e6e6; --bg:#ffffff; --panel:#f7f7f5;
+          --gain:#257de0; --loss:#ec4647; --ok:#0aac23; --warn:#fbb315; --breach:#dc3c3d; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg);
+         margin: 0 auto; max-width: 1100px; padding: 28px 32px 60px; font-size: 13px; line-height: 1.45; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 18px; }
+  header h1 { font-size: 22px; margin: 0; }
+  header .sub { color: var(--ink2); margin-top: 4px; }
+  h2 { font-size: 15px; margin: 30px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tile { background: var(--panel); border-radius: 6px; padding: 10px 12px; }
+  .tile .label { color: var(--ink2); font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+  .tile .value { font-size: 20px; font-weight: 600; margin-top: 2px; }
+  .tile .note { color: var(--ink2); font-size: 11px; }
+  .pos { color: var(--gain); } .neg { color: var(--loss); }
+  ul.notes { margin: 6px 0 0 18px; padding: 0; } ul.notes li { margin-bottom: 4px; }
+  table.tbl { border-collapse: collapse; width: 100%; margin: 6px 0 4px; font-size: 12px; }
+  table.tbl th { text-align: right; color: var(--ink2); font-weight: 600; border-bottom: 1px solid var(--ink); padding: 4px 8px; }
+  table.tbl td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  table.tbl th:first-child, table.tbl td:first-child { text-align: left; }
+  table.tbl.total tr:last-child td { font-weight: 600; border-top: 1px solid var(--ink); }
+  table.tbl td:nth-child(1), table.tbl td:nth-child(2) { white-space: nowrap; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .badge.ok { background: #e3f6e6; color: #0a6b1a; } .badge.ok::before { content: "\2713  "; }
+  .badge.warn { background: #fff3d6; color: #8a5a00; } .badge.warn::before { content: "!  "; }
+  .badge.breach { background: #fde4e4; color: #a11d1e; } .badge.breach::before { content: "\2715  "; }
+  .badge.nodata { background: #eee; color: #555; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  img { max-width: 100%; }
+  .muted { color: var(--ink2); font-size: 12px; }
+  footer { margin-top: 36px; color: var(--ink2); font-size: 11px; border-top: 1px solid var(--line); padding-top: 8px; }
+  @media print { body { padding: 0; } h2 { page-break-after: avoid; } img { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Daily Market Risk Report</h1>
+  <div class="sub">Thameside Energy Trading Ltd (illustrative) &middot; Close of business {{ as_of }} &middot;
+    {{ h.trades }} trades / {{ h.open_legs }} open delivery months &middot; generated {{ generated }}</div>
+</header>
+
+<div class="tiles">
+  <div class="tile"><div class="label">Daily P&amp;L</div>
+    <div class="value {{ 'pos' if h.daily_pnl >= 0 else 'neg' }}">{{ fmt.eur(h.daily_pnl, True) }}</div>
+    <div class="note">New trades {{ fmt.eur(h.new_trade_pnl, True, 3) }}</div></div>
+  <div class="tile"><div class="label">Open MtM</div><div class="value">{{ fmt.eur(h.open_mtm) }}</div>
+    <div class="note">Realised to date {{ fmt.eur(h.realised) }}</div></div>
+  <div class="tile"><div class="label">1-day VaR 99% (hist.)</div><div class="value">{{ fmt.eur(h.hist_var_99) }}</div>
+    <div class="note">Parametric {{ fmt.eur(h.param_var_99) }} &middot; 10-day {{ fmt.eur(h.hist_var_99_10d) }}</div></div>
+  <div class="tile"><div class="label">ES 97.5% (hist.)</div><div class="value">{{ fmt.eur(h.hist_es_975) }}</div>
+    <div class="note">Worst stress {{ fmt.eur(h.worst_stress, True) }}</div></div>
+  <div class="tile"><div class="label">Limits</div>
+    <div class="value">{% if h.limit_breaches %}<span class="badge breach">{{ h.limit_breaches }} BREACH</span>{% else %}<span class="badge ok">No breaches</span>{% endif %}</div>
+    <div class="note">{{ h.limit_warnings }} at warning level</div></div>
+  <div class="tile"><div class="label">Backtest (250d, 99%)</div>
+    <div class="value">{{ h.backtest_exceptions }} exceptions</div>
+    <div class="note">Basel zone: {{ h.backtest_zone }}</div></div>
+  <div class="tile"><div class="label">P&amp;L explain check</div>
+    <div class="value">{% if explain_ok %}<span class="badge ok">Reconciled</span>{% else %}<span class="badge breach">Break</span>{% endif %}</div>
+    <div class="note">Unexplained {{ fmt.eur(h.unexplained_pnl, True, 3) }}</div></div>
+  <div class="tile"><div class="label">Worst scenario</div><div class="value" style="font-size:14px">{{ h.worst_stress_name }}</div>
+    <div class="note">{{ fmt.eur(h.worst_stress, True) }}</div></div>
+</div>
+
+<h2>Commentary</h2>
+<ul class="notes">{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>
+
+<h2>1. P&amp;L and attribution</h2>
+<div class="two">
+  <div><img src="data:image/png;base64,{{ charts.waterfall }}" alt="P&L explain waterfall"></div>
+  <div><img src="data:image/png;base64,{{ charts.mtm }}" alt="Book value history"></div>
+</div>
+<p class="muted">Book value and P&amp;L by book (EUR):</p>
+{{ tables.mtm }}
+<p class="muted">P&amp;L explain by book and risk factor (EUR). Each factor column is the P&amp;L from moving that factor alone
+from yesterday's to today's close; "Unexplained" is the interaction left over.</p>
+{{ tables.explain }}
+
+<h2>2. Value at Risk and Expected Shortfall</h2>
+<div class="two">
+  <div><img src="data:image/png;base64,{{ charts.dist }}" alt="P&L distribution"></div>
+  <div><img src="data:image/png;base64,{{ charts.pnl_var }}" alt="P&L vs VaR"></div>
+</div>
+<p class="muted">1-day VaR and ES by method and confidence (EUR). Historical: {{ settings.risk.var_window }} days, full revaluation.
+Parametric: delta-normal, EWMA &lambda; = {{ settings.risk.ewma_lambda }}.</p>
+{{ tables.var }}
+<div class="two">
+  <div><p class="muted">VaR by risk class (EUR). Standalone VaR shocks one class at a time; component VaR adds up to the total.</p>
+  {{ tables.classes }}</div>
+  <div><p class="muted">Tail risk by book: average book P&amp;L in the scenarios beyond VaR 97.5% (adds up to ES).</p>
+  {{ tables.es_book }}</div>
+</div>
+<p class="muted">Largest contributors to tail risk by trade:</p>
+{{ tables.top_trades }}
+
+<h2>3. Positions and basis</h2>
+<p class="muted">Net delta by commodity and tenor bucket, in each commodity's own volume unit (discounted).</p>
+{{ tables.ladder }}
+<p class="muted">Basis VaR 99% - the risk that each hub moves differently from its reference hub (delta approximation):</p>
+{{ tables.basis }}
+<p class="muted">Forward curves on the as-of date (front month observed, later months modelled):</p>
+<img src="data:image/png;base64,{{ charts.curves }}" alt="Forward curves">
+
+<h2>4. Limits</h2>
+{{ tables.limits }}
+
+<h2>5. Stress testing</h2>
+<img src="data:image/png;base64,{{ charts.stress }}" alt="Stress results">
+<p class="muted">Stress P&amp;L by book (EUR). Historical scenarios replay every curve node's actual move over the window on today's book.</p>
+{{ tables.stress }}
+<p class="muted">Front-month move applied in each scenario:</p>
+{{ tables.stress_moves }}
+
+<h2>6. VaR backtesting</h2>
+<div class="two">
+  <div><img src="data:image/png;base64,{{ charts.bt_hist }}" alt="Backtest historical"></div>
+  <div><img src="data:image/png;base64,{{ charts.bt_param }}" alt="Backtest parametric"></div>
+</div>
+<p class="muted">Hypothetical P&amp;L of today's book against the VaR the model gave the day before.</p>
+{{ tables.backtest }}
+
+<h2>7. Data quality</h2>
+{{ tables.quality }}
+
+<footer>
+  Methodology: docs/methodology.md. Market data: Yahoo Finance (TTF=F, NG=F, CO2.L, EURUSD=X) and Energy-Charts / SMARD
+  (day-ahead power, CC BY 4.0). Forward curves beyond the front month are modelled, not observed. All trades are synthetic and the
+  company is fictitious. VaR is 1-day unless stated; the 10-day figure uses square-root-of-time scaling.
+</footer>
+</body>
+</html>
