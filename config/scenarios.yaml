@@ -1,0 +1,51 @@
+# Stress scenarios.
+#
+# Historical: replay the actual moves of every curve node between two dates on today's book.
+# The window is (start, end] - the move from the close on `start` to the close on `end`.
+#
+# Hypothetical: shocks to the front month in %, for each commodity. `term_structure`
+#   parallel  - the same % move on every tenor
+#   samuelson - the shock fades along the curve exactly like the curve model's beta(m)
+
+historical:
+  - name: Russia invades Ukraine
+    start: "2022-02-23"
+    end: "2022-03-07"
+    note: TTF front month more than doubled in nine trading days.
+  - name: Freeport LNG outage
+    start: "2022-06-07"
+    end: "2022-06-17"
+    note: US LNG export plant fire - Henry Hub fell while TTF rallied (basis blow-out).
+  - name: August 2022 peak
+    start: "2022-08-12"
+    end: "2022-08-26"
+    note: Nord Stream flows cut; TTF and German power hit record highs.
+  - name: Post-peak collapse
+    start: "2022-08-26"
+    end: "2022-09-09"
+    note: Storage targets met early and EU intervention talk; prices fell sharply.
+  - name: Mild winter sell-off
+    start: "2022-12-07"
+    end: "2023-01-04"
+    note: Warm weather and full storage pushed gas and power down.
+  - name: EUA sell-off 2024
+    start: "2024-01-02"
+    end: "2024-02-23"
+    note: Weak industrial demand pushed carbon from about 80 to about 53 EUR/t.
+
+hypothetical:
+  - name: Gas supply shock
+    term_structure: samuelson
+    shocks: {TTF: 50, HH: 5, PWR_DE: 35, PWR_FR: 35, EUA: -5, EURUSD: -3}
+  - name: Gas and power collapse
+    term_structure: samuelson
+    shocks: {TTF: -40, HH: -10, PWR_DE: -30, PWR_FR: -30, EUA: -15, EURUSD: 0}
+  - name: Transatlantic basis squeeze
+    term_structure: parallel
+    shocks: {TTF: -25, HH: 30, PWR_DE: 0, PWR_FR: 0, EUA: 0, EURUSD: 0}
+  - name: French nuclear outage
+    term_structure: samuelson
+    shocks: {TTF: 10, HH: 0, PWR_DE: 15, PWR_FR: 60, EUA: 0, EURUSD: 0}
+  - name: Carbon policy shock
+    term_structure: parallel
+    shocks: {TTF: 0, HH: 0, PWR_DE: 12, PWR_FR: 6, EUA: 35, EURUSD: 0}
