@@ -1,0 +1,31 @@
+# Risk limits (EUR unless stated). Illustrative: sized around this book's typical risk so the
+# daily report shows a realistic mix of OK / WARNING / BREACH. In a real firm these would come
+# from the risk appetite statement and be approved by the risk committee.
+#
+# Utilisation = |measured| / limit. WARNING from `warning_level`, BREACH above 100%.
+
+warning_level: 0.80
+
+var_99:                       # 1-day historical VaR at 99%
+  Total: 32000000
+  Gas: 30000000
+  Power: 25000000
+  Carbon: 8000000
+  FX: 3000000
+
+es_975:                       # 1-day historical ES at 97.5%
+  Total: 40000000
+
+basis_var_99:                 # see methodology section 11
+  HH vs TTF: 8000000
+  PWR_FR vs PWR_DE: 4500000
+
+stress:
+  Worst scenario loss: 175000000
+
+delta:                        # absolute net position, in each commodity's own volume unit
+  TTF:    {M1-M3: 2000000, Total: 4000000}      # MWh
+  HH:     {M1-M3: 10000000, Total: 15000000}    # MMBtu
+  PWR_DE: {M1-M3: 1000000, Total: 2000000}      # MWh
+  PWR_FR: {M1-M3: 400000, Total: 750000}        # MWh
+  EUA:    {Total: 1200000}                      # tonnes

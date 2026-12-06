@@ -1,0 +1,19 @@
+trade_id,trade_date,book,strategy,counterparty,commodity,settlement,instrument,direction,start_month,end_month,volume,volume_unit,price_type,price,index_commodity,index_slope,index_spread
+GEN-001,2026-06-05,Generation,CCGT spark hedge,EEX,PWR_DE,Physical,Forward,Sell,2026-10,2027-09,250,MW,Fixed,101.6,,,
+GEN-002,2026-06-05,Generation,CCGT spark hedge,ICE Endex,TTF,Financial,Future,Buy,2026-10,2027-09,9200,MWh/d,Fixed,48.11,,,
+GEN-003,2026-06-05,Generation,CCGT spark hedge,ICE Endex,EUA,Financial,Future,Buy,2027-12,2027-12,640000,t,Fixed,76.07,,,
+GEN-004,2026-11-27,Generation,CCGT spark hedge,EEX,PWR_DE,Physical,Forward,Sell,2027-01,2027-03,60,MW,Fixed,229.37,,,
+GEN-005,2026-12-04,Generation,CCGT spark hedge,ICE Endex,TTF,Financial,Future,Buy,2027-01,2027-03,2200,MWh/d,Fixed,78.23,,,
+LNG-001,2026-08-21,LNG,US cargo arbitrage,Gulf Coast LNG Partners,TTF,Physical,Forward,Buy,2027-02,2027-02,1000000,MWh,Index,,HH,1.15,6.0
+LNG-002,2026-08-21,LNG,US cargo arbitrage,Gulf Coast LNG Partners,TTF,Physical,Forward,Buy,2027-03,2027-03,1000000,MWh,Index,,HH,1.15,6.0
+LNG-003,2026-11-13,LNG,US cargo arbitrage,Gulf Coast LNG Partners,TTF,Physical,Forward,Buy,2027-04,2027-04,1000000,MWh,Index,,HH,1.15,6.0
+LNG-004,2026-08-24,LNG,US cargo arbitrage,ICE Endex,TTF,Financial,Future,Sell,2027-02,2027-03,29500,MWh/d,Fixed,67.99,,,
+LNG-005,2026-08-24,LNG,US cargo arbitrage,CME NYMEX,HH,Financial,Future,Buy,2027-02,2027-03,95000,MMBtu/d,Fixed,3.02,,,
+ORG-001,2026-07-24,Origination,Industrial supply FR,Rhone Chemicals SA,PWR_FR,Physical,Forward,Sell,2027-01,2027-12,60,MW,Fixed,88.21,,,
+ORG-002,2026-07-24,Origination,Industrial supply FR,EEX,PWR_DE,Financial,Future,Buy,2027-01,2027-12,60,MW,Fixed,108.86,,,
+ORG-003,2026-10-09,Origination,Industrial supply NL,Maas Glassworks BV,TTF,Physical,Forward,Sell,2027-01,2027-06,5000,MWh/d,Fixed,71.81,,,
+ORG-004,2026-10-09,Origination,Industrial supply NL,ICE Endex,TTF,Financial,Future,Buy,2027-01,2027-06,4500,MWh/d,Fixed,73.42,,,
+PRP-001,2026-10-23,Prop,Carbon long,ICE Endex,EUA,Financial,Future,Buy,2027-12,2027-12,300000,t,Fixed,85.07,,,
+PRP-002,2026-11-06,Prop,Summer gas short,ICE Endex,TTF,Financial,Future,Sell,2027-04,2027-09,3000,MWh/d,Fixed,70.08,,,
+PRP-003,2026-12-03,Prop,Prompt power long,EEX,PWR_DE,Financial,Future,Buy,2027-01,2027-01,25,MW,Fixed,246.12,,,
+PRP-004,2026-11-20,Prop,Henry Hub short,CME NYMEX,HH,Financial,Future,Sell,2027-01,2027-03,50000,MMBtu/d,Fixed,3.38,,,

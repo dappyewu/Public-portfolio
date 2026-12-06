@@ -1,0 +1,94 @@
+# Synthetic trade book for "Thameside Energy Trading Ltd" (fictitious).
+#
+# Delivery periods and trade dates are written relative to the as-of date so the book
+# stays valid whenever the market data is refreshed. scripts/build_portfolio.py turns
+# this file into config/portfolio.csv with real calendar dates and traded prices.
+#
+# Delivery period codes
+#   M+n       a single month n months after the as-of month (M+0 = current month)
+#   M+a:M+b   a strip of months
+#   CAL+1     Jan-Dec of next year
+#   SUM+1     Apr-Sep of next year
+#   DEC+1     December of next year
+#
+# trade_days_ago   business days before the as-of date (0 = traded today)
+# price_offset     traded price = market forward on the trade date x (1 + offset / 100).
+#                  Buying above market or selling below it costs us money on day one,
+#                  which is what crossing the bid-offer spread looks like.
+# Volume units     MW (baseload, per hour), MWh/d, MMBtu/d (per day), MWh, t (per month)
+# price_type Index means the price paid is index_slope x index commodity + index_spread,
+# expressed in the index commodity's currency and unit.
+
+trades:
+  # ---------------------------------------------------------------- Generation
+  # 420 MW CCGT in Germany, ~52% efficient, 0.365 t CO2 per MWh of power.
+  # Selling power forward and buying the gas and carbon locks in the clean spark spread.
+  - {id: GEN-001, book: Generation, strategy: CCGT spark hedge, counterparty: EEX,
+     commodity: PWR_DE, settlement: Physical, instrument: Forward, direction: Sell,
+     period: "M-2:M+9", volume: 250, volume_unit: MW, trade_days_ago: 130, price_offset: -0.4}
+  - {id: GEN-002, book: Generation, strategy: CCGT spark hedge, counterparty: ICE Endex,
+     commodity: TTF, settlement: Financial, instrument: Future, direction: Buy,
+     period: "M-2:M+9", volume: 9200, volume_unit: MWh/d, trade_days_ago: 130, price_offset: 0.3}
+  - {id: GEN-003, book: Generation, strategy: CCGT spark hedge, counterparty: ICE Endex,
+     commodity: EUA, settlement: Financial, instrument: Future, direction: Buy,
+     period: "DEC+1", volume: 640000, volume_unit: t, trade_days_ago: 130, price_offset: 0.2}
+  - {id: GEN-004, book: Generation, strategy: CCGT spark hedge, counterparty: EEX,
+     commodity: PWR_DE, settlement: Physical, instrument: Forward, direction: Sell,
+     period: "M+1:M+3", volume: 60, volume_unit: MW, trade_days_ago: 5, price_offset: -0.5}
+  - {id: GEN-005, book: Generation, strategy: CCGT spark hedge, counterparty: ICE Endex,
+     commodity: TTF, settlement: Financial, instrument: Future, direction: Buy,
+     period: "M+1:M+3", volume: 2200, volume_unit: MWh/d, trade_days_ago: 0, price_offset: 0.4}
+
+  # ---------------------------------------------------------------- LNG
+  # Long US LNG cargoes priced at 115% Henry Hub + 6.00 USD/MMBtu (liquefaction, shipping,
+  # regas), delivered into NW Europe and valued at TTF. That is a TTF-HH basis position.
+  - {id: LNG-001, book: LNG, strategy: US cargo arbitrage, counterparty: Gulf Coast LNG Partners,
+     commodity: TTF, settlement: Physical, instrument: Forward, direction: Buy,
+     period: "M+2", volume: 1000000, volume_unit: MWh, trade_days_ago: 75, price_offset: 0.0,
+     price_type: Index, index_commodity: HH, index_slope: 1.15, index_spread: 6.00}
+  - {id: LNG-002, book: LNG, strategy: US cargo arbitrage, counterparty: Gulf Coast LNG Partners,
+     commodity: TTF, settlement: Physical, instrument: Forward, direction: Buy,
+     period: "M+3", volume: 1000000, volume_unit: MWh, trade_days_ago: 75, price_offset: 0.0,
+     price_type: Index, index_commodity: HH, index_slope: 1.15, index_spread: 6.00}
+  - {id: LNG-003, book: LNG, strategy: US cargo arbitrage, counterparty: Gulf Coast LNG Partners,
+     commodity: TTF, settlement: Physical, instrument: Forward, direction: Buy,
+     period: "M+4", volume: 1000000, volume_unit: MWh, trade_days_ago: 15, price_offset: 0.0,
+     price_type: Index, index_commodity: HH, index_slope: 1.15, index_spread: 6.00}
+  # Hedges: sell TTF and buy Henry Hub for the first two cargoes only (90% / 75% hedge ratios).
+  - {id: LNG-004, book: LNG, strategy: US cargo arbitrage, counterparty: ICE Endex,
+     commodity: TTF, settlement: Financial, instrument: Future, direction: Sell,
+     period: "M+2:M+3", volume: 29500, volume_unit: MWh/d, trade_days_ago: 74, price_offset: -0.2}
+  - {id: LNG-005, book: LNG, strategy: US cargo arbitrage, counterparty: CME NYMEX,
+     commodity: HH, settlement: Financial, instrument: Future, direction: Buy,
+     period: "M+2:M+3", volume: 95000, volume_unit: MMBtu/d, trade_days_ago: 74, price_offset: 0.3}
+
+  # ---------------------------------------------------------------- Origination
+  # Fixed-price baseload supply to a French industrial customer, hedged with German futures
+  # because the German market is more liquid. Leaves DE-FR location basis.
+  - {id: ORG-001, book: Origination, strategy: Industrial supply FR, counterparty: Rhone Chemicals SA,
+     commodity: PWR_FR, settlement: Physical, instrument: Forward, direction: Sell,
+     period: "CAL+1", volume: 60, volume_unit: MW, trade_days_ago: 95, price_offset: -1.5}
+  - {id: ORG-002, book: Origination, strategy: Industrial supply FR, counterparty: EEX,
+     commodity: PWR_DE, settlement: Financial, instrument: Future, direction: Buy,
+     period: "CAL+1", volume: 60, volume_unit: MW, trade_days_ago: 95, price_offset: 0.2}
+  # Fixed-price gas supply to a Dutch glass manufacturer, 90% hedged.
+  - {id: ORG-003, book: Origination, strategy: Industrial supply NL, counterparty: Maas Glassworks BV,
+     commodity: TTF, settlement: Physical, instrument: Forward, direction: Sell,
+     period: "M+1:M+6", volume: 5000, volume_unit: MWh/d, trade_days_ago: 40, price_offset: -2.0}
+  - {id: ORG-004, book: Origination, strategy: Industrial supply NL, counterparty: ICE Endex,
+     commodity: TTF, settlement: Financial, instrument: Future, direction: Buy,
+     period: "M+1:M+6", volume: 4500, volume_unit: MWh/d, trade_days_ago: 40, price_offset: 0.2}
+
+  # ---------------------------------------------------------------- Prop
+  - {id: PRP-001, book: Prop, strategy: Carbon long, counterparty: ICE Endex,
+     commodity: EUA, settlement: Financial, instrument: Future, direction: Buy,
+     period: "DEC+1", volume: 300000, volume_unit: t, trade_days_ago: 30, price_offset: 0.1}
+  - {id: PRP-002, book: Prop, strategy: Summer gas short, counterparty: ICE Endex,
+     commodity: TTF, settlement: Financial, instrument: Future, direction: Sell,
+     period: "SUM+1", volume: 3000, volume_unit: MWh/d, trade_days_ago: 20, price_offset: -0.1}
+  - {id: PRP-003, book: Prop, strategy: Prompt power long, counterparty: EEX,
+     commodity: PWR_DE, settlement: Financial, instrument: Future, direction: Buy,
+     period: "M+1", volume: 25, volume_unit: MW, trade_days_ago: 1, price_offset: 0.3}
+  - {id: PRP-004, book: Prop, strategy: Henry Hub short, counterparty: CME NYMEX,
+     commodity: HH, settlement: Financial, instrument: Future, direction: Sell,
+     period: "M+1:M+3", volume: 50000, volume_unit: MMBtu/d, trade_days_ago: 10, price_offset: -0.1}
